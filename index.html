@@ -25,7 +25,14 @@ button,.btn{font:inherit;cursor:pointer;border-radius:14px}
 .bar i{display:block;height:100%;width:0;background:#c0262c;transition:width .3s}
 small{color:#7a6c78}
 .num{font-size:1.2rem;font-weight:800;line-height:1.4;background:#fdf0d5;border:2px dashed #c99a2e;border-radius:14px;padding:12px 6px;margin-bottom:14px}
-iframe{width:100%;height:600px;border:0;border-radius:14px;background:#fff}
+iframe{border:0;border-radius:14px;background:#fff}
+body.call{height:100vh;height:100dvh;min-height:0;padding:6px;overflow:hidden}
+.call main{height:100%;padding:8px;border-top-width:5px}
+.call #phone{display:flex;flex-direction:column;height:100%;animation:none}
+.call h2{font-size:1rem;margin:0 0 4px}
+.call .num{font-size:.85rem;padding:5px;margin:0 0 4px;border-width:1px}
+#frame{flex:1;min-height:0;position:relative;overflow:hidden;margin-bottom:4px}
+#frame iframe{position:absolute;top:0;left:50%;transform-origin:top center}
 a{color:#1f6f4a}
 .flake{position:fixed;top:-20px;color:#fff;opacity:.7;pointer-events:none;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
@@ -62,9 +69,8 @@ a{color:#1f6f4a}
  <section id="phone">
   <h2>Compose le numéro secret</h2>
   <div class="num">Ta date de naissance sur 8 chiffres, suivie de ton département</div>
-  <p>Tape-le sur le clavier ci-dessous, monte le son… et écoute.</p>
   <div id="frame"></div>
-  <p><small>Le clavier ne s’affiche pas ? <a href="https://lockee.fr/o/wu5OwjMk" target="_blank" rel="noopener">Ouvre-le ici</a>.</small></p>
+  <small>🔊 Monte le son. Pas de clavier ? <a href="https://lockee.fr/o/wu5OwjMk" target="_blank" rel="noopener">Ouvre-le ici</a>.</small>
  </section>
 </main>
 <script>
@@ -90,11 +96,21 @@ function ask(){
   return b}));
 }
 $("start").onclick=()=>{show("quiz");ask()};
+// Le clavier est dessiné en 400 x 700 puis réduit pour tenir dans l'écran.
+// S'il est coupé en bas : augmenter H. S'il est trop petit : diminuer H.
+const W=400,H=700;
+function fit(){
+ const box=$("frame"),f=box.firstElementChild;if(!f)return;
+ const k=Math.min(1,box.clientWidth/W,box.clientHeight/H);
+ f.style.width=W+"px";f.style.height=box.clientHeight/k+"px";
+ f.style.transform="translateX(-50%) scale("+k+")";
+}
 $("call").onclick=()=>{
  const f=document.createElement("iframe");
  f.src="https://lockee.fr/o/wu5OwjMk";f.title="Clavier pour appeler le Père Noël";f.allow="autoplay; fullscreen";
- $("frame").appendChild(f);show("phone");
+ $("frame").appendChild(f);document.body.classList.add("call");show("phone");fit();
 };
+addEventListener("resize",fit);
 for(let i=0;i<30;i++){
  const s=document.createElement("span");s.className="flake";s.textContent="❄";s.setAttribute("aria-hidden","true");
  s.style.cssText=`left:${Math.random()*100}vw;font-size:${8+Math.random()*14}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*16}s`;
